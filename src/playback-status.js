@@ -39,9 +39,12 @@ async function writeJSON(directory, file, value) {
 }
 
 export function scheduledPrayers(settings, now, days = 3) {
+  if (settings.scheduleEnabled === false) return [];
   const today = localDay(now, settings.timeZone);
+  const resumedAt = settings.scheduleResumedAt ?? 0;
   return Array.from({ length: days + 1 }, (_, index) => calculateDay(addDays(today, index - 1), settings))
-    .flat().filter(event => event.at !== null).sort((first, second) => first.at - second.at);
+    .flat().filter(event => event.at !== null && event.at >= resumedAt)
+    .sort((first, second) => first.at - second.at);
 }
 
 export async function nextPrayer(settings, now) {

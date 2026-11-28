@@ -31,6 +31,7 @@ export const defaults = {
   latitude: '', longitude: '', timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   method: '', asr: '', highLatitude: 'MethodDefault', polar: 'Unresolved',
   offsets: {}, audio: {}, volumes: {}, defaultVolume, device: 'auto', fallback: '', bluetoothAddress: '', deviceLabel: '', fallbackLabel: '', wake: false,
+  scheduleEnabled: true, scheduleResumedAt: 0,
 };
 
 function number(value, label, min, max) {
@@ -111,6 +112,8 @@ export function validate(input) {
     deviceLabel: typeof input.deviceLabel === 'string' ? input.deviceLabel.trim().slice(0, 200) : '',
     fallbackLabel: typeof input.fallbackLabel === 'string' ? input.fallbackLabel.trim().slice(0, 200) : '',
     wake: input.wake === true,
+    scheduleEnabled: input.scheduleEnabled !== false,
+    scheduleResumedAt: Number.isSafeInteger(input.scheduleResumedAt) && input.scheduleResumedAt > 0 ? input.scheduleResumedAt : 0,
   };
 }
 

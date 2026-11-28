@@ -26,6 +26,7 @@ let stopCheck = 0;
 let refresh = 0;
 let historyKey;
 let scheduleKey;
+let scheduleEnabled;
 let nextAthan;
 let prayerToSkip;
 let savedDraft;
@@ -317,8 +318,12 @@ function draft() {
 
 async function refreshDashboard() {
   const request = ++refresh;
-  const { running, next, speaker, history, tests, days, skipped, timeZone } = await api('/status');
+  const { running, next, speaker, history, tests, days, skipped, timeZone, scheduleEnabled: enabled } = await api('/status');
   if (request !== refresh || !days.length) return;
+  scheduleEnabled = enabled;
+  const toggle = byId('toggle-schedule');
+  toggle.textContent = scheduleEnabled ? 'Disable all schedules' : 'Enable all schedules';
+  toggle.hidden = false;
   const format = new Intl.DateTimeFormat(undefined, { timeZone, dateStyle: 'medium', timeStyle: 'short' });
   const clock = new Intl.DateTimeFormat(undefined, { timeZone, timeStyle: 'short' });
   const today = days[0][0].day;
@@ -334,8 +339,9 @@ async function refreshDashboard() {
   const scheduler = byId('scheduler-status');
   scheduler.textContent = running ? 'Scheduler running' : 'Scheduler offline';
   scheduler.classList.toggle('running', running);
-  byId('scheduler-help').hidden = running;
-  byId('next-prayer').textContent = next ? names[next.prayer] : 'No upcoming prayer';
+  byId('scheduler-help').hidden = running || !scheduleEnabled;
+  byId('next-label').hidden = !scheduleEnabled;
+  byId('next-prayer').textContent = !scheduleEnabled ? 'Scheduled Athans disabled' : (next ? names[next.prayer] : 'No upcoming prayer');
   const nextDate = next && new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short' }).format(next.at);
   byId('next-time').textContent = next ? clock.format(next.at) : '';
   byId('next-date').textContent = nextDate && nextDate !== today
@@ -492,6 +498,11 @@ action('scheduled-test', async () => {
   await api('/scheduled-test');
   await refreshDashboard();
   status('Test scheduled with your saved recording and speaker. You can close this window.');
+});
+action('toggle-schedule', async () => {
+  const { scheduleEnabled: enabled } = await api('/schedule-playback', { enabled: !scheduleEnabled });
+  await refreshDashboard();
+  status(enabled ? 'Scheduled Athans enabled.' : 'Scheduled Athans disabled.');
 });
 byId('skip-next').addEventListener('click', () => {
   prayerToSkip = nextAthan;

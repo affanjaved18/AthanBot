@@ -58,7 +58,10 @@
     <div id="schedule-view" hidden>
       <div class="view-heading"><h2>Schedule</h2><p id="schedule-zone"></p></div>
       <section class="list-section" aria-labelledby="week-title">
-        <div class="panel-heading"><h3 id="week-title">Next seven days</h3></div>
+        <div class="panel-heading schedule-heading">
+          <h3 id="week-title">Next seven days</h3>
+          <wa-button id="toggle-schedule" size="small" hidden>Disable all schedules</wa-button>
+        </div>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Seven-day prayer schedule">
           <table id="schedule-times"></table>
         </div>

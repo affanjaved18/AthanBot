@@ -31,7 +31,7 @@ export async function claimEvent(directory, event, status) {
 }
 
 export async function dispatch(event, settings, {
-  claim, playback, report, now = Date.now, withOutput = withPlaybackOutput, record = async () => {},
+  claim, playback, report, now = Date.now, withOutput = withPlaybackOutput, record = async () => {}, canPlay = () => true,
 }) {
   if (!await claim(event, now() - event.at >= grace ? 'missed' : 'attempted')) return;
   const history = (outcome, extra) => record(event, { outcome, updatedAt: now(), ...extra })
@@ -47,6 +47,7 @@ export async function dispatch(event, settings, {
     const track = settings.audio[event.prayer] || settings.audio.default;
     if (!track) throw new Error('Choose a default Athan recording.');
     await withOutput(settings, event.at + grace, async (device, selected) => {
+      if (!await canPlay(event)) return;
       if (now() - event.at >= grace) throw new Error('Playback window expired');
       report(`Playing ${event.id} on ${device}.`);
       output = selected ?? { id: device, label: device, fallback: device === settings.fallback };
@@ -55,6 +56,7 @@ export async function dispatch(event, settings, {
       const finished = await playback(track, device, output);
       outcome = finished === false ? 'stopped' : 'played';
     });
+    if (!outcome) return;
     await history(outcome, { output });
     report(`${outcome === 'stopped' ? 'Stopped' : 'Finished'} ${event.id}.`);
   } catch (error) {
@@ -137,6 +139,11 @@ export async function runScheduler() {
         if (playing) active = true;
         void dispatch(event, settings, {
           claim: (target, status) => claimEvent(directory, target, status),
+          canPlay: async target => {
+            if (!target.prayer) return true;
+            const current = await readSettings();
+            return current?.scheduleEnabled && target.at >= current.scheduleResumedAt;
+          },
           playback: (track, device, output) => play(trackPath(track), device, false, settings.volumes[event.prayer] ?? settings.defaultVolume, {
             kind: event.prayer ? 'prayer' : 'scheduled-test', prayer: event.prayer, output,
           }),

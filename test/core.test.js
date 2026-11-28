@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { addDays, calculateDay, localDay, upcomingDays } from '../src/prayers.js';
 import { validate } from '../src/settings.js';
 import { claimEvent, dispatch, dueEvents, grace } from '../src/scheduler.js';
+import { scheduledPrayers } from '../src/playback-status.js';
 
 const observer = {
   latitude: 40.71, longitude: -74.01, timeZone: 'America/New_York',
@@ -43,6 +44,16 @@ test('keeps unresolved polar prayer times out of the scheduler', () => {
   const day = calculateDay('2026-06-21', polar);
   assert.equal(day.find(event => event.prayer === 'maghrib').at, null);
   assert.ok(dueEvents(day, Date.parse('2026-06-21T23:00:00Z'), 0).every(event => event.at !== null));
+});
+
+test('only schedules prayers at or after playback was resumed', () => {
+  const now = Date.parse('2026-11-05T10:14:30Z');
+  const fajr = calculateDay('2026-11-05', settings)[0];
+  assert.deepEqual(dueEvents(scheduledPrayers(settings, now), now), [fajr]);
+  assert.deepEqual(scheduledPrayers({ ...settings, scheduleEnabled: false }, now), []);
+  const resumed = scheduledPrayers({ ...settings, scheduleResumedAt: now }, now);
+  assert.ok(resumed.length > 0);
+  assert.ok(resumed.every(event => event.at >= now));
 });
 
 test('validates deployment configuration and rejects track path traversal', () => {

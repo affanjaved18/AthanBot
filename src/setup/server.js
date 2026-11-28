@@ -128,7 +128,7 @@ export async function setup(port = 0, { desktop = false, idleTimeout } = {}) {
         const preferred = saved && devices?.find(device => device.id === normalizeOutput(saved.device));
         const bluetooth = paired.find(speaker => speaker.address === saved?.bluetoothAddress);
         return send(response, {
-          running, next, history, days, skipped,
+          running, next, history, days, skipped, scheduleEnabled: saved?.scheduleEnabled ?? true,
           tests: tests.filter(test => !history.some(record => record.id === test.id)), timeZone: saved?.timeZone,
           speaker: saved && {
             label: preferred?.label || bluetooth?.name || saved.deviceLabel || (saved.device === 'auto' ? 'System default' : saved.device),
@@ -160,6 +160,24 @@ export async function setup(port = 0, { desktop = false, idleTimeout } = {}) {
         return send(response, { id, library: await listTracks() });
       }
       const input = JSON.parse((await body(request, 64 * 1024)).toString('utf8') || '{}');
+      if (url.pathname === '/schedule-playback') {
+        if (typeof input.enabled !== 'boolean') throw new Error('Choose whether to enable scheduled playback.');
+        if (saving) throw new Error('Settings are being saved. Try again.');
+        saving = true;
+        try {
+          const saved = await readSettings();
+          if (!saved) throw new Error('Complete AthanBot setup first.');
+          if (saved.scheduleEnabled !== input.enabled) {
+            await saveSettings({
+              ...saved, scheduleEnabled: input.enabled,
+              scheduleResumedAt: input.enabled ? Date.now() : saved.scheduleResumedAt,
+            });
+          }
+          return send(response, { scheduleEnabled: input.enabled });
+        } finally {
+          saving = false;
+        }
+      }
       if (url.pathname === '/preview') {
         const settings = validate({ ...input, audio: {}, volumes: {}, defaultVolume: undefined, device: 'auto', fallback: '', bluetoothAddress: '' });
         const days = upcomingDays(settings, Date.now(), input.days === 7 ? 7 : 1);
@@ -223,7 +241,10 @@ export async function setup(port = 0, { desktop = false, idleTimeout } = {}) {
         try {
           const useAlafasy = input.audio?.default === alafasy.id;
           const audio = useAlafasy ? { ...input.audio, default: '' } : input.audio;
-          const settings = validate({ ...input, audio });
+          const current = await readSettings();
+          const settings = validate({
+            ...input, audio, scheduleEnabled: current?.scheduleEnabled, scheduleResumedAt: current?.scheduleResumedAt,
+          });
           if (useAlafasy) settings.audio.default = await getAlafasy();
           await Promise.all(Object.values(settings.audio).map(id => access(trackPath(id))));
           const saved = await saveSettings(settings);

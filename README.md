@@ -14,7 +14,7 @@ Download the installer for your platform from [GitHub Releases](https://github.c
 | --- | --- | --- |
 | macOS 13.5+ | Open the `.dmg` for your Mac and drag **AthanBot** into **Applications**. | Open **AthanBot** from Applications. |
 | Windows x64 or ARM64 | Run the matching `.exe`. Install [mpv](https://mpv.io/installation/) and add the folder containing `mpv.exe` to your user `Path`. | Open **AthanBot** from Start. Setup opens in your browser. |
-| Debian or Ubuntu, amd64 or arm64 | Install the matching `.deb`, for example `sudo apt install ./athanbot_0.3.2_amd64.deb`. APT also installs mpv. | Open **AthanBot** from the app menu. Setup opens in your browser. |
+| Debian or Ubuntu, amd64 or arm64 | Install the matching `.deb`, for example `sudo apt install ./athanbot_0.3.3_amd64.deb`. APT also installs mpv. | Open **AthanBot** from the app menu. Setup opens in your browser. |
 
 For other Linux distributions, see [Run from source](#run-from-source). For a Pi without a display, see [Headless Raspberry Pi](#headless-raspberry-pi).
 
@@ -36,7 +36,7 @@ For other Linux distributions, see [Run from source](#run-from-source). For a Pi
 | View | What you can do |
 | --- | --- |
 | **Today** | See the next prayer and countdown, today’s prayer times, and scheduler status. Use **Test speaker** to check your saved output or **Open Startup settings** if the scheduler is offline. |
-| **Schedule** | View seven days of prayer times. Use **Skip next Athan** for a one-time skip. |
+| **Schedule** | View seven days of prayer times. Use **Skip next Athan** for a one-time skip, or **Disable all schedules** to pause daily Athans until you select **Enable all schedules**. |
 | **History** | Review recent prayers and tests by date, including the speaker used and details for missed or failed playback. |
 
 Today, Schedule, and History show Gregorian and Hijri dates together. Hijri dates use Umm al-Qura in the configured prayer time zone and may differ from local moon sightings.
@@ -90,6 +90,6 @@ Run `npm test` from the project folder. Installers are written to `dist/`.
 | Windows `.exe` | `./scripts/build_desktop_package.sh windows x64` | NSIS 3. Use `arm64` for Windows on ARM. Bundles Node.js. |
 | Linux `.deb` | `./scripts/build_desktop_package.sh linux x64` | `dpkg-deb` or BSD tar. Use `arm64` for ARM. Bundles Node.js. |
 
-Version tags such as `v0.3.2` trigger the release workflow. GitHub publishes installers and checksums after the build and smoke checks pass.
+Version tags such as `v0.3.3` trigger the release workflow. GitHub publishes installers and checksums after the build and smoke checks pass.
 
 Prayer calculations use [Adhan JS](vendor/adhan/README.md). The app bundles [Web Awesome components and licenses](src/setup/vendor/web-awesome/LICENSES.txt) for offline use. See [recording credits and licenses](audio/README.md).

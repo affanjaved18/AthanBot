@@ -103,6 +103,7 @@ h3 { font-size: 1.1rem; letter-spacing: -.025em; }
 .setting-rows > label :is(input,select,wa-select,wa-slider) { flex: 0 1 58%; min-width: 0; max-width: 22rem; }
 #default-track { margin-top: .4rem; }
 .panel-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: .7rem; }
+.schedule-heading { align-items: center; }
 .prayer-list, .history { list-style: none; margin: 0; padding: 0; }
 .prayer-list li { display: flex; justify-content: space-between; align-items: center; padding: .68rem .8rem; border-bottom: 1px solid var(--line); }
 .prayer-list li:last-child { border-bottom-color: transparent; }

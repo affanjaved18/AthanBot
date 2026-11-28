@@ -70,12 +70,22 @@ esac
 
   const initialStatus = await (await call('/status')).json();
   assert.equal(initialStatus.running, false);
+  assert.equal(initialStatus.scheduleEnabled, true);
   assert.equal(initialStatus.speaker.label, 'Test speaker');
   assert.equal((await call('/skip-next', { id: initialStatus.next.id })).status, 200);
   const skipped = await (await call('/status')).json();
   assert.notEqual(skipped.next.id, initialStatus.next.id);
   assert.ok(skipped.skipped.includes(initialStatus.next.id));
   assert.equal(skipped.history[0].outcome, 'skipped');
+  assert.equal((await call('/schedule-playback', { enabled: false }, false)).status, 403);
+  assert.equal((await call('/schedule-playback', { enabled: false })).status, 200);
+  const paused = await (await call('/status')).json();
+  assert.equal(paused.scheduleEnabled, false);
+  assert.equal(paused.next, null);
+  assert.deepEqual(paused.days, skipped.days);
+  assert.equal((await call('/skip-next', { id: skipped.next.id })).status, 400);
+  assert.equal((await call('/save', saved.settings)).status, 200);
+  assert.equal((await (await call('/state')).json()).settings.scheduleEnabled, false);
   assert.equal((await call('/scheduled-test')).status, 400);
   const { markSchedulerRunning, schedulePlaybackTest } = await import('../src/playback-status.js');
   await markSchedulerRunning(Date.now());
@@ -99,6 +109,11 @@ esac
   worker.kill();
   assert.equal(result?.outcome, 'played');
   assert.deepEqual(result.output, { id: 'pipewire/test', label: 'Test speaker', fallback: false });
+  assert.equal((await call('/schedule-playback', { enabled: true })).status, 200);
+  const resumed = await (await call('/status')).json();
+  assert.equal(resumed.scheduleEnabled, true);
+  assert.ok(resumed.next);
+  assert.ok(resumed.skipped.includes(initialStatus.next.id));
 
   let downloads = 0;
   const fetchLocal = globalThis.fetch;
